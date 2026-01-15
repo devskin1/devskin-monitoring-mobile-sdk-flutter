@@ -1,0 +1,27 @@
+name: devskin_mobile_sdk
+description: DevSkin Mobile Analytics SDK for Flutter - Track sessions, events, performance, network requests, and user interactions.
+version: 1.0.0
+homepage: https://devskin.com.br
+repository: https://github.com/devskin/mobile-sdk-flutter
+documentation: https://docs.devskin.com.br/flutter
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.1.0
+  uuid: ^4.2.1
+  device_info_plus: ^9.1.1
+  package_info_plus: ^5.0.1
+  connectivity_plus: ^5.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  # No assets required

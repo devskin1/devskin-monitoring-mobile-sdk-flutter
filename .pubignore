@@ -1,0 +1,16 @@
+# Files to exclude from pub.dev publishing
+
+# Development files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Test coverage
+coverage/
