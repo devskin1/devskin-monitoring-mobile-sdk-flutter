@@ -336,10 +336,11 @@ class DevSkin {
       id: const Uuid().v4(),
       type: type,
       name: name,
-      timestamp: DateTime.now().millisecondsSinceEpoch,
+      timestamp: DateTime.now(),
       sessionId: _sessionId,
       properties: properties,
       context: context,
+      applicationId: _config?.appId,
     );
   }
 
@@ -363,8 +364,8 @@ class DevSkin {
     try {
       final payload = {
         'events': eventsToSend.map((e) => e.toJson()).toList(),
-        'session_id': _sessionId,
-        if (_currentUser != null) 'user_id': _currentUser!.id,
+        'apiKey': _config!.apiKey,
+        'applicationId': _config!.appId,
       };
 
       final response = await http.post(
@@ -373,6 +374,7 @@ class DevSkin {
           'Content-Type': 'application/json',
           'X-API-Key': _config!.apiKey,
           'X-App-Id': _config!.appId,
+          'X-Platform': 'mobile',
         },
         body: jsonEncode(payload),
       );
@@ -484,7 +486,46 @@ class DevSkin {
   }
 
   void _trackSessionStart() {
+    _createSession();
     track('session_start', properties: {'session_id': _sessionId});
+  }
+
+  Future<void> _createSession() async {
+    if (_config == null || _deviceInfo == null) return;
+
+    try {
+      final platform = Platform.isIOS ? 'mobile-ios' : 'mobile-android';
+      final payload = {
+        'sessionId': _sessionId,
+        'applicationId': _config!.appId,
+        'platform': platform,
+        'anonymousId': const Uuid().v4(),
+        'startedAt': DateTime.now().toUtc().toIso8601String(),
+        'deviceType': _deviceInfo!.model.toLowerCase().contains('pad') || _deviceInfo!.model.toLowerCase().contains('tablet') ? 'tablet' : 'phone',
+        'deviceModel': '${_deviceInfo!.manufacturer} ${_deviceInfo!.model}',
+        'osName': _deviceInfo!.osName,
+        'osVersion': _deviceInfo!.osVersion,
+        'screenWidth': _deviceInfo!.screenWidth,
+        'screenHeight': _deviceInfo!.screenHeight,
+        'apiKey': _config!.apiKey,
+        if (_currentUser != null) 'userId': _currentUser!.id,
+      };
+
+      final response = await http.post(
+        Uri.parse('${_config!.apiUrl}/v1/rum/sessions'),
+        headers: {
+          'Content-Type': 'application/json',
+          'X-API-Key': _config!.apiKey,
+          'X-App-Id': _config!.appId,
+          'X-Platform': 'mobile',
+        },
+        body: jsonEncode(payload),
+      );
+
+      _log('Session created: $_sessionId, status: ${response.statusCode}');
+    } catch (e) {
+      _log('Failed to create session: $e');
+    }
   }
 
   void _log(String message) {

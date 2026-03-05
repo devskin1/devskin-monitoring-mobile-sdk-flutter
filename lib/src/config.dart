@@ -24,7 +24,7 @@ class DevSkinConfig {
   const DevSkinConfig({
     required this.apiKey,
     required this.appId,
-    this.apiUrl = 'https://api.devskin.com.br',
+    this.apiUrl = 'https://api-monitoring.devskin.com',
     this.debug = false,
     this.sessionRecording = const SessionRecordingConfig(),
     this.performance = const PerformanceConfig(),

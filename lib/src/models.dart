@@ -43,10 +43,11 @@ class DevSkinEvent {
   final String id;
   final EventType type;
   final String name;
-  final int timestamp;
+  final DateTime timestamp;
   final String sessionId;
   final Map<String, dynamic>? properties;
   final EventContext context;
+  String? applicationId;
 
   DevSkinEvent({
     required this.id,
@@ -56,17 +57,19 @@ class DevSkinEvent {
     required this.sessionId,
     this.properties,
     required this.context,
+    this.applicationId,
   });
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
-      'type': type.value,
-      'name': name,
-      'timestamp': timestamp,
-      'session_id': sessionId,
+      'applicationId': applicationId,
+      'eventName': name,
+      'eventType': type.value,
+      'timestamp': timestamp.toUtc().toIso8601String(),
+      'sessionId': sessionId,
       if (properties != null) 'properties': properties,
-      'context': context.toJson(),
+      if (context.screen != null) 'pageUrl': 'mobile://${context.screen!.name}',
+      if (context.screen != null) 'pageTitle': context.screen!.name,
     };
   }
 }
